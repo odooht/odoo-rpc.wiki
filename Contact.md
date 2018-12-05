@@ -2,7 +2,8 @@
 1 查询所有的客户  
   model: 'res.partner'  
   domain: customer = true  
-  分组: 按照 is_company 分为 单位客户和个人客户  
+  分组: 分为 单位客户和个人客户  
+  按照 company_type in [company, person]  或者  按照 is_company  
 
 2 查看某一个单位客户  
   显示 这个客户的所有 联系人: 对应字段  child_ids  
