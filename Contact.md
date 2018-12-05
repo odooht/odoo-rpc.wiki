@@ -1,4 +1,4 @@
-客户管理
+客户管理  
 1 查询所有的客户  
   model: 'res.partner'  
   domain: customer = true  
