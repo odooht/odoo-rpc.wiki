@@ -17,11 +17,11 @@ _name: string, odoo 模型名, 访问odoo时需要模型名称
 _rpc: RPC class 的一个实例, 提供访问odoo的接口  
 _env:  {'model': OdooModelClass }, 所有的已经创建的 odoo Model Class  
 _records: {'id':{[field]:value}}, 该模型的所有数据记录, 与odoo同步  
-_fields_raw: ['field'],  模型创建时, 提供的参数 fields
+_fields_raw: ['field'],  模型创建时, 提供的参数 fields  
 _fields: {'field': {type:value, relation: value}}  
 
 类函数:  
-async init() 
+async init()  
     对类属性 _fields 赋值  
 
 env(model)  
@@ -32,20 +32,20 @@ view(id)
     根据id创建一个实例. 应首先确保_records中有该id对应的数据  
     id是否允许是list, 待议.  
 
-以下都是 odoo 接口, 全是 异步方法
-async call(method, args, kwargs)
-    调用 _rpc.call 接口, 访问odoo
+以下都是 odoo 接口, 全是 异步方法  
+async call(method, args, kwargs)  
+    调用 _rpc.call 接口, 访问odoo  
 
-fields_get
+fields_get  
 
-search
-browse
-search_read
-search_count
-read
-create
-write
-unlink
+search  
+browse  
+search_read  
+search_count  
+read  
+create  
+write  
+unlink  
 
   
 
