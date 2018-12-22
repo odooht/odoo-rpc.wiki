@@ -46,14 +46,11 @@ cls._env 示例:
 返回值示例:
 ['name', 'm2o_field1', ['m2o_field2',[ 'name' ] ], 'o2m_field1', ['o2m_field2',['name']] ]
 
-测试用例:
-* 测试用例1, 字段在 fields 出现, 在cls._fields 中没有  
-* 测试用例2, 字段在 fields 无, 在cls._fields 中有
-* 测试用例3, m2o字段 为null
-* 测试用例4, m2o字段 不为null
-* 测试用例5, o2m字段 为null
-* 测试用例6, o2m字段 不为null  
-* 测试用例7, cls._env中未定义模型
+测试涵盖情况:
+* 字段在 fields, cls._fields  不一致
+* m2o字段 为null 或 不为空
+* o2m字段 为null 或 不为空
+* cls._env中 已定义 或 未定义模型
   
 
 
