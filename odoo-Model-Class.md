@@ -2,12 +2,12 @@
 
 模型创建函数  
 参数:  
-model:  odoo 模型名  
-fields: 数组类型, 指定该模型有哪些字段. 明确指定模型的字段, 在和odoo同步数据时, 只同步这些字段的数据  
-rpc:  RPC class 的一个实例, 提供访问odoo的接口    
-env:  字典类型, 所有的已经创建的 odoo Model Class  
+* model:  odoo 模型名  
+* fields: 数组类型, 指定该模型有哪些字段. 明确指定模型的字段, 在和odoo同步数据时, 只同步这些字段的数据  
+* rpc:  RPC class 的一个实例, 提供访问odoo的接口    
+* env:  字典类型, 所有的已经创建的 odoo Model Class  
 
-返回值:  一个 odoo Model Class   
+* 返回值:  一个 odoo Model Class   
 
 odoo Model Class 的定义:  
 类属性:  
@@ -86,6 +86,51 @@ async write(id, vals)
 async unlink(id)  
 * 先执行 odoo 的 unlink 方法
 * 再更新 cls._records
+
+以下是实例方法  
+constructor(ids)
+* 构造方法
+* 禁止从外部直接调用构造方法
+* 参数ids是 integer 或 List
+* ids为 null, 表示一个 null 实例
+* ids 为integer, 我们称为单记录实例
+* ids 为List, 我们称为多记录实例
+
+list()
+* 仅服务于多记录实例
+* 返回List, 其元素是 单记录实例
+
+view(id)
+* 仅服务于多记录实例
+* 根据id, 返回对应的单记录实例
+
+look(fields)
+* 对于多记录实例, 返回 List, 其元素是Dict
+* 对于单记录实例, 返回 Dict
+* 参数 fields 是 Dict格式, 需要访问的字段. 
+* 参数 fields, 可以是嵌套格式, 以定义 m2o, o2m, m2m字段
+ 
+async write(vals)
+* 等同于类方法 cls.write
+
+async unlink()
+* 等同于类方法 cls.unlink
+ 
+attr(attr)
+* 仅用于单记录实例
+* 参数 attr 字段名
+* 从 cls.records中 取数据, 返回对应字段的值
+* 如果是 m2o, o2m, m2m 字段, 则返回实例
+* 是否可以应用于 多记录实例, 待议 
+
+setattr(attr,value)
+* 仅用于单记录实例
+* 参数 attr 字段名
+* 设置 字段的值, 写入 cls.records中
+* TBD, 这类字段是自定义的字段, 在调用look()时 无法获得
+* 是否应用于 多记录实例, 待议
+
+
 
 以下几个是内部函数  
 async _get_fields2(fields)  
