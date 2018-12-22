@@ -147,6 +147,7 @@ _set_one(data, fields)
 * 服务于 cls.search() 和 cls.browse()  
 * 对访问odoo读取到的数据, 进行格式转换, 写入 cls._records   
 * 参数 data 和 fields
+* 会用到 cls._fields
 * 参数 data 是 访问服务器获得的数据
 * 参数 fields 同 cls.search的参数 fields
 * 返回值是 id 或 ids
@@ -157,6 +158,7 @@ _get_multi(ids, fields)
 * 服务于 实例函数 look(fields)  
 * 根据fields, 递归读取_records中的数据  
 * 参数 id或ids, fields
+* 会用到 cls._fields
 * 参数fields 同 实例函数look() 的参数
 
   
