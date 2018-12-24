@@ -46,7 +46,7 @@ cls._records 示例:
    * data中的数据为null，_records中必然也为null。
 * **o2m字段在 fields, data 中 为null 或不 为null，结果：**
    * 如果fields中某一对多或者多对多字段为null，_records将与data一致，不再递归；
-   * data中对应字段为null，_records中为undefined。
+   * **[data中对应字段为null且fields中不为null，由于会调用_set_multi，而data是无法遍历的，函数执行会报错。]()**
 * **对 cls._records 的 完全新增 或 部分更新 或 更新部分字段，结果：**  
    * 
   
