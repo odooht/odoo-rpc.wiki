@@ -43,10 +43,12 @@ cls._records 示例:
    * 如果cls._fields中字段缺失，_records中的数据将与data中数据完全一致，不会再递归。
 * **m2o字段在 fields, data 中 为null 或不 为null，结果：**
    * 如果fields中的m2o字段为null，data中返回`[id,name]`;如果不为null，data中该字段将返回所有的数据`[{···}]`；_records中只存放id；
-   * data中的数据为null，_records中必然也为null
+   * data中的数据为null，_records中必然也为null。
 * **o2m字段在 fields, data 中 为null 或不 为null，结果：**
+   * 如果fields中某一对多或者多对多字段为null，_records将与data一致，不再递归；
+   * data中对应字段为null，_records中为undefined。
+* **对 cls._records 的 完全新增 或 部分更新 或 更新部分字段，结果：**  
    * 
-* 对 cls._records 的 完全新增 或 部分更新 或 更新部分字段
   
 
 
