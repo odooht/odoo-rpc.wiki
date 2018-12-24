@@ -48,7 +48,7 @@ cls._records 示例:
    * 如果fields中某一对多或者多对多字段为null，_records将与data一致，不再递归；
    * **[data中对应字段为null且fields中不为null，由于会调用_set_multi，而data是无法遍历的，函数执行会报错。]()**
 * **对 cls._records 的 完全新增 或 部分更新 或 更新部分字段，结果：**  
-   * **[更新cls._records时，fields必然为空，o2m,m2m原有的存id，变为存所有数据,而且不会再递归，relation模型数据也不会更新。]()**
+   * 更新cls._records时，fields为空，o2m,m2m返回id。
   
 
 
