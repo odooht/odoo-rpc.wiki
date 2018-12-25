@@ -51,7 +51,7 @@ cls._env 示例:
    * 以cls._fields为准，最终的字段，一定与它完全一致
 * **m2o字段 为null 或 不为空：**
    * 为null，返回`['m2o_fields',null]`
-   * 不为null，返回`['m2o_fields',['id',...]`
+   * 不为null，返回`['m2o_fields',['id',...]]`
 * **o2m字段 为null 或 不为空：**
    * 同上
 * **cls._env中 已定义 或 未定义模型：**
