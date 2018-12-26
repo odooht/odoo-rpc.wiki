@@ -73,7 +73,7 @@ const fields = {//输入
 };
 const fields2 = await Partner._get_fields2(fields);//输出
 ```
-测试涵盖情况:
+**测试涵盖情况:**
 * **字段在 fields, cls._fields  不一致：**
    * 以cls._fields为准，最终的字段，一定与它完全一致
 ```javascript
