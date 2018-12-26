@@ -11,7 +11,7 @@ cls._get_fields2(feilds)
 
 
 fields 示例:  
-```
+```javascript
 fields = {
     name: null,
     m2o_field1: null,
@@ -26,7 +26,7 @@ fields = {
 ```
 
 cls._fields 示例  
-```
+```javascript
 {
     name: {type: 'char'},
     m2o_field: {type: 'many2one', relation: 'ref_model'},
@@ -35,7 +35,7 @@ cls._fields 示例
 ```
 
 cls._env 示例:  
-```
+```javascript
 {
     'model1':  Obejct,
     'model2':  Obejct,
@@ -77,10 +77,45 @@ const fields2 = await Partner._get_fields2(fields);//输出
 * **字段在 fields, cls._fields  不一致：**
    * 以cls._fields为准，最终的字段，一定与它完全一致
 ```javascript
+//输入
+const fields = {
+    ref: null,//不存在的字段
+    title: { name: null },//m2o字段
+    category_id: {name：null},//m2m字段
+}
+//输出
+fields2 = [
+    'name',
+    'email',
+    ['title', ['name', 'shortcut']],
+    'user_id',
+    'company_id',
+    ['category_id',['name','cate']]
+]
 ```
-* **m2o字段 为null 或 不为空：**
-   * 为null，返回`['m2o_fields',null]`
-   * 不为null，返回`['m2o_fields',['id',...]]`
+* **m2o字段 为null 或 不为空：**  
+为null，返回`'m2o_fields'`
+```javascript
+//输入
+const fields = {
+    ref: null,//不存在的字段
+    title: null,//m2o字段
+    category_id: null,//m2m字段
+}
+//输出
+fields2=[
+    'name',
+    'email',
+    'title',
+    'user_id',
+    'company_id',
+    'category_id',
+]
+```  
+&#8195;&#8195;不为null，返回`['m2o_fields',['name',...]]`
+```
+同第一段代码
+```
 * **o2m字段 为null 或 不为空：**
    * 同上
 * **cls._env中 已定义 或 未定义模型：**
