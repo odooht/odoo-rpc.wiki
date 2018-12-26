@@ -12,7 +12,6 @@ cls._set_one( id, feilds)
 fields 示例:  参考 cls._get_fields2  
 cls._fields 示例: 参考 cls._get_fields2   
 cls._env 示例: 参考 cls._get_fields2  
-
 cls._records 示例:  参考 cls._set_one
 
 测试涵盖的情况:
