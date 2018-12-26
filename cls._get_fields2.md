@@ -45,7 +45,7 @@ cls._env 示例:
 
 返回值示例:
 `['name', 'm2o_field1', ['m2o_field2',[ 'name' ] ], 'o2m_field1', ['o2m_field2',['name']] ]`  
-测试基础：
+**测试基础：**
 ```javascript
 const models = {
       'res.users': ['login', 'name', 'partner_id', 'company_id', 'category_id','email'],
