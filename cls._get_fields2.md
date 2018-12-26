@@ -44,11 +44,40 @@ cls._env 示例:
 ```
 
 返回值示例:
-`['name', 'm2o_field1', ['m2o_field2',[ 'name' ] ], 'o2m_field1', ['o2m_field2',['name']] ]`
-
+`['name', 'm2o_field1', ['m2o_field2',[ 'name' ] ], 'o2m_field1', ['o2m_field2',['name']] ]`  
+测试基础：
+```javascript
+const models = {
+      'res.users': ['login', 'name', 'partner_id', 'company_id', 'category_id','email'],
+      'res.partner': [
+      'name',
+      'email',
+      'title',
+      'user_id',
+      'company_id',
+      'category_id',
+      ],
+      'res.partner.title': ['name', 'shortcut'],
+      'res.company': ['name', 'email'],
+      'res.country': ['name'],
+      'res.partner.category':['name','cate']
+};
+```
+```javascript
+const odoo = get_odoo();
+await odoo.login({ login: 'admin', password: '123' });
+const Partner = odoo.env('res.partner');
+const fields = {//输入
+      ref: null,
+      title: { name: null },
+};
+const fields2 = await Partner._get_fields2(fields);//输出
+```
 测试涵盖情况:
 * **字段在 fields, cls._fields  不一致：**
    * 以cls._fields为准，最终的字段，一定与它完全一致
+```javascript
+```
 * **m2o字段 为null 或 不为空：**
    * 为null，返回`['m2o_fields',null]`
    * 不为null，返回`['m2o_fields',['id',...]]`
