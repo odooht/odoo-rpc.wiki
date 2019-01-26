@@ -11,14 +11,30 @@
 
 odoo Model Class 的定义:  
 类属性:  
-* cls._name: string, odoo 模型名, 访问odoo时需要模型名称  
-* cls._rpc: RPC class 的一个实例, 提供访问odoo的接口  
-* cls._env:  Dict, {'model': OdooModelClass }, 所有的已经创建的 odoo Model Class  
-* cls._records: Dict, {'id':{[field]:value}}, 该模型的所有数据记录, 与odoo同步  
-* cls._fields_raw: List, ['field'],  模型创建时, 提供的参数 fields  
-* cls._fields: Dict, {'field': {type:value, relation: value}}  
+
+属性名|数据类型|示例|备注
+-----|-------|---|---
+_name|string|res.partner|odoo 模型名, 访问odoo时需要模型名称  
+_rpc|RPC class的一个实例||提供访问odoo的接口  
+_env|Dict|{'res.partner': OdooModelClass }|所有的已经创建的 odoo Model Class  
+_records|Dict|{'id':{[field]:value}}|该模型的所有数据记录, 与odoo同步  
+_fields_raw|List|['field']|模型创建时, 提供的参数 fields  
+_fields|Dict|{'field': {type:value, relation: value}}|fields 元数据
+_extends|List|[fn,fn]|模型类被创建时,多次继承的扩展函数, 用于sudo方法复制模型类
+_sudo_user|{}|{uid:ModelClass}|sudo方法复制的模型类
+
 
 类函数:  
+async sudo(user)  
+* 获取xml id 对应的 res id
+* 参数: xml_id 字符串
+* 返回值: [model_name, res_id]  
+
+async ref(xmlid)  
+* 获取sudo用户对应的 ModelClass 副本
+* 参数: user id, integer
+* 返回值: ModelClass
+
 async init()  
 * 对类属性 cls._fields 赋值, 全局仅执行一次  
 * 异步方法, 会调用 cls.fields_get() 获取字段的类型.  
@@ -28,15 +44,19 @@ env(model)
 * 根据模型名, 从 cls._env中 获取一个odoo Model Class  
 * 如果该模型 尚未在 cls._env中注册, 则动态创建一个, 且 cls._fields 中只有 id, name 两个字段  
 * 所有的模型类, 全局定义, 仅创建一次, 且必须经过初始化以后才可以使用  
+* 参数: 模型名
+* 返回值: 模型类 ModelClass
 
 view(id)  
 * 根据id创建一个实例. 应首先确保_records中有该id对应的数据.  
-* id是否允许是list, 待议.  
+* 参数: id, integer or list
+* 返回值: ModelClass 的实例
 
 以下都是 odoo 接口, 全是 异步方法  
 async call(method, args, kwargs)  
 * 调用 _rpc.call 接口, 访问odoo  
 * 如果出现 error 将返回 null
+* 如果ModelClass是sudo副本, 则将以该sudo用户身份执行
 
 async fields_get  
 * 获取模型的各字段的属性
@@ -91,46 +111,62 @@ async unlink(id)
 constructor(ids)
 * 构造方法
 * 禁止从外部直接调用构造方法
-* 参数ids是 integer 或 List
-* ids为 null, 表示一个 null 实例
-* ids 为integer, 我们称为单记录实例
-* ids 为List, 我们称为多记录实例
+* 参数id是 integer 或 List
+* id为 null, 表示一个 null 实例
+
+len()
+* 记录长度
+* 可以用此函数，判断是否是空记录.  返回 0 表示空记录
 
 list()
-* 仅服务于多记录实例
-* 返回List, 其元素是 单记录实例
+* 返回List, 其元素是 仅有一条记录的ModelClass实例
+
+ids()
+* 返回List, 所有的记录 id
 
 view(id)
-* 仅服务于多记录实例
-* 根据id, 返回对应的单记录实例
+* 根据id, 返回一个实例
+
+look1(fields)
+* 认为只有一条记录, 返回该记录的 数据
+* 参数 fields , Dict 格式, 可以嵌套
+* 返回 Dict
+
+look2(fields)
+* 认为有多条记录, 返回所有记录的 数据
+* 参数 fields , Dict 格式, 可以嵌套
+* 返回 List, 其元素是 Dict
 
 look(fields)
-* 对于多记录实例, 返回 List, 其元素是Dict
-* 对于单记录实例, 返回 Dict
-* 参数 fields 是 Dict格式, 需要访问的字段. 
-* 参数 fields, 可以是嵌套格式, 以定义 m2o, o2m, m2m字段
+* 等同于 look1
  
+attr(attr)
+* 认为只有一条记录
+* 参数 attr 字段名
+* 从 cls.records中 取数据, 返回对应字段的值
+* 如果是 m2o, o2m, m2m 字段, 则返回实例
+
+setattr(attr,value)
+* 认为只有一条记录
+* 参数 attr 字段名
+* 设置 字段的值, 写入 cls.records中
+* TBD, 这类字段是自定义的字段, 在调用look()时 无法获得
+* 是否应用于 多记录实例, 待议
+
+以下是 odoo api
+async call()
+* 等同于类方法 cls.call
+* 默认加上参数 this._ids
+
 async write(vals)
 * 等同于类方法 cls.write
 
 async unlink()
 * 等同于类方法 cls.unlink
  
-attr(attr)
-* 仅用于单记录实例
-* 参数 attr 字段名
-* 从 cls.records中 取数据, 返回对应字段的值
-* 如果是 m2o, o2m, m2m 字段, 则返回实例
-* 是否可以应用于 多记录实例, 待议 
-
-setattr(attr,value)
-* 仅用于单记录实例
-* 参数 attr 字段名
-* 设置 字段的值, 写入 cls.records中
-* TBD, 这类字段是自定义的字段, 在调用look()时 无法获得
-* 是否应用于 多记录实例, 待议
-
-
+async browse()
+* 等同于类方法 cls.browse
+ 
 
 以下几个是内部函数  
 async _get_fields2(fields)  
