@@ -1,15 +1,44 @@
-设计思路:
-* 为便于阅读, 将odoo 称作 odoopy
-* 将 odoopy 的 model 称作 odoo-model
-* odoo-model 在 odoojs中都有一个对应的 model
-* odoojs model 是一个 class, 以下写为 model-class
-* model-class 的一个实例, 称作 model instance, 以下写为model-instance
-* model-instance 对应 odoo-model 的 0,1,或多条记录
-* 用 model-class 的静态方法 实现 odoopy model 的 @api.model 装饰的方法
-* 用 model-class 的实例方法, 也即 model-instance 的方法 实现 odoopy model 的 @api.multi 装饰的方法
+名词定义
+* odoopy: 原来的 odoo
+* odoojs: odoo的前端架构
+* odoo: 泛指 odoopy 及 odoojs. 根据上下文.
+* odoo-model: 指 odoopy的model
+* ODOO: 指 odoojs中的一个class, 是 odoojs 的入口
+* model-class: 指 odoojs 的 一个class, 与 odoo-model 对应
+* model-instance: 指 model-class 的 一个实例
+* model: 泛指 odoo-model, model-class, model-instance. 根据上下文.
+* odoo.addons: odoopy 的 模块
+* ODOO.addons: ODOO 的 模块, 与 odoo.addons 一一对应
+* RPC: odoojs 的 一个 class, 是访问 odoopy 的 jsonrpc 封装
+
+ODOO 设计思路
+* ODOO 是一个 class
+* ODOO.addons 与 odoo.addons 一一对应
+* 构造函数需要4个参数 host, db, modules, models
+* host, db 是访问 odoopy 的参数
+* modules 指定, 用到 ODOO.addons 的哪些模块, 以及第三方扩展模块
+* models 指定, 用到的 odoo-model, 缺省使用哪些字段
+* 在构造时, 根据 modules, models 创建所有的 model-class
+* ODOO的方法 env, 获取 model-class
+
+RPC 设计思路
+* RPC是一个class
+* 构造函数参数 host, db, callbackerror
+* host, db 是访问 odoopy 的参数
+* callbackerror 是网络请求错误时的回调函数
+* 通过 jsonrpc 向odoopy 发送网络请求
+* 
+
+model设计思路:
+* odoo-model 在 odoojs中都有一个对应的 model-class
+* model-class 是一个 class 
+* model-instance 是 model-class 的一个实例
+* model-instance 对应 odoo-model 的 1条,0或多条记录
+* 用 model-class 的静态方法 实现 odoo-model 的 @api.model 装饰的方法
+* 用 model-class 的实例方法, 也即 model-instance 的方法 实现 odoo-model 的 @api.multi 装饰的方法
 * model-class 的类属性 _records, 是所有的数据, 与odoo-model同步
 * model-class 的类属性 _fields, 是model所有的字段, 通过 fields_get 方法获取字段的属性
-* 所有的需要访问odoopy的方法都是异步方法, 底层通过 rpc 与 odoo 服务器连接, 获取数据
+* 所有的需要访问odoopy的方法都是异步方法, 通过 RPC 与 odoo 服务器连接, 获取数据
 * 提供 sudo 方法
 * env方法, 获取任意的 model-class
 * model-class 的 _fields 提供默认的字段
@@ -22,9 +51,11 @@
 * model-instance 的 setattr 方法, 可以为model-instance 增加自定义字段--(TBD)
 * 
 
-通过模型创建函数动态创建 model-class  
 
-模型创建函数  
+model-class的详细技术文档    
+
+通过模型创建函数 modelCreator() 动态创建 model-class  
+模型创建函数 modelCreator()   
 参数:  
 * model:  odoo 模型名  
 * fields: 数组类型, 指定该模型有哪些字段. 明确指定模型的字段, 在和odoo同步数据时, 只同步这些字段的数据  
@@ -33,7 +64,7 @@
 
 * 返回值:  一个 odoo Model Class   
 
-odoo Model Class 的定义:  
+model-class 的定义:  
 类属性:  
 
 属性名|数据类型|示例|备注
