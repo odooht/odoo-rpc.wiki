@@ -1,4 +1,28 @@
-通过模型创建函数动态创建 odoo Model Class  
+设计思路:
+* 为便于阅读, 将odoo 称作 odoopy
+* 将 odoopy 的 model 称作 odoo-model
+* odoo-model 在 odoojs中都有一个对应的 model
+* odoojs model 是一个 class, 以下写为 model-class
+* model-class 的一个实例, 称作 model instance, 以下写为model-instance
+* model-instance 对应 odoo-model 的 0,1,或多条记录
+* 用 model-class 的静态方法 实现 odoopy model 的 @api.model 装饰的方法
+* 用 model-class 的实例方法, 也即 model-instance 的方法 实现 odoopy model 的 @api.multi 装饰的方法
+* model-class 的类属性 _records, 是所有的数据, 与odoo-model同步
+* model-class 的类属性 _fields, 是model所有的字段, 通过 fields_get 方法获取字段的属性
+* 所有的需要访问odoopy的方法都是异步方法, 底层通过 rpc 与 odoo 服务器连接, 获取数据
+* 提供 sudo 方法
+* env方法, 获取任意的 model-class
+* model-class 的 _fields 提供默认的字段
+* search 方法, 根据条件查询数据, 
+* browse 方法, 根据id, 刷新数据
+* search, browse 方法的参数 fields 允许嵌套, 这样一次可以获取多个模型的数据
+* model-instance 可以是一条,多条或0条记录
+* model-instance 仅有一条记录时, 可以用attr方法访问各字段的值
+* model-instance 的 look 方法, 可以将 model-instance 转为 object
+* model-instance 的 setattr 方法, 可以为model-instance 增加自定义字段--(TBD)
+* 
+
+通过模型创建函数动态创建 model-class  
 
 模型创建函数  
 参数:  
